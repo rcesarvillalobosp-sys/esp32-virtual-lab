@@ -1,0 +1,10 @@
+node_modules
+dist
+*.local
+.vite
+coverage
+.DS_Store
+.wrangler
+.claude
+*.tsbuildinfo
+docs/pdf/avances.html

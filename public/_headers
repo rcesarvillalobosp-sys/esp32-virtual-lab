@@ -1,0 +1,5 @@
+# Aislamiento entre orígenes (COOP/COEP): habilita SharedArrayBuffer y Atomics.wait,
+# que el firmware simulado necesita. Lo aplica Cloudflare Pages a todas las rutas.
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp

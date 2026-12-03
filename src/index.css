@@ -1,0 +1,313 @@
+@import 'tailwindcss';
+
+/*
+ * Identidad visual: "banco de instrumentos de laboratorio".
+ * Paneles de esmalte gris claro (como los frontales de los equipos de medida clásicos),
+ * texto en grafito y lecturas en ventanas oscuras empotradas con dígitos de 7 segmentos.
+ * El color siempre significa algo:
+ *   cian  = interacción / punta de sonda (selección, foco)
+ *   verde = continuidad eléctrica y valores dentro de rango
+ *   ámbar / rojo = avisos / fallos detectados
+ */
+@theme {
+  --color-void: #c9d1d3;
+  --color-panel: #e7eae5;
+  --color-panel-2: #dde2dc;
+  --color-raised: #f6f7f4;
+  --color-raised-2: #ffffff;
+  --color-seam: #c3cbc5;
+  --color-seam-strong: #aab4ae;
+  --color-ink: #1c2628;
+  --color-ink-dim: #4c5a5c;
+  --color-ink-faint: #7a8786;
+  --color-probe: #08788a;
+  --color-probe-soft: #d2ebee;
+  --color-cont: #127d43;
+  --color-cont-soft: #d6eedf;
+  --color-amber: #a8680a;
+  --color-amber-soft: #f6e8c9;
+  --color-fault: #c3352a;
+  --color-fault-soft: #f7dcd8;
+  --color-lcd: #121a19;
+  --color-lcd-ink: #7ef0b7;
+  --color-lcd-cyan: #6ee6f4;
+  --color-lcd-red: #ff6a4d;
+
+  --font-sans: 'Barlow', system-ui, sans-serif;
+  --font-cond: 'Barlow Semi Condensed', 'Barlow', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: var(--color-void);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+body[data-dragging='true'],
+body[data-dragging='true'] * {
+  cursor: grabbing !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-probe);
+  outline-offset: 1px;
+}
+
+::selection {
+  background: var(--color-probe-soft);
+}
+
+/* Frontal esmaltado: degradado muy leve y brillo de arista superior. */
+.enamel {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 120px),
+    var(--color-panel);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+/* Ventana de lectura empotrada: el único elemento oscuro de la interfaz. */
+.readout {
+  background: var(--color-lcd);
+  color: var(--color-lcd-ink);
+  border-radius: 4px;
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.55),
+    0 1px 0 rgba(255, 255, 255, 0.9),
+    0 0 0 1px #9aa59f;
+}
+
+/* Rótulo serigrafiado de un grupo de controles. */
+.label {
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 12.5px;
+  letter-spacing: 0.015em;
+  color: var(--color-ink-dim);
+}
+
+/* Tecla de instrumento: cara clara, canto inferior marcado. */
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 4px;
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--color-ink);
+  background: linear-gradient(180deg, #fbfcfa, #edf0ec);
+  box-shadow:
+    inset 0 0 0 1px var(--color-seam-strong),
+    0 1.5px 0 #a4aea8;
+  transition:
+    background-color 0.12s,
+    transform 0.06s;
+}
+.key:hover:not(:disabled) {
+  background: #ffffff;
+}
+.key:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 0 0 1px var(--color-seam-strong),
+    0 0.5px 0 #a4aea8;
+}
+.key:disabled {
+  color: var(--color-ink-faint);
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+.key[aria-pressed='true'] {
+  background: var(--color-probe-soft);
+  color: var(--color-probe);
+  box-shadow:
+    inset 0 0 0 1px rgba(8, 120, 138, 0.55),
+    inset 0 1px 2px rgba(8, 120, 138, 0.25);
+  transform: translateY(1px);
+}
+.key--icon {
+  width: 28px;
+  padding: 0;
+  justify-content: center;
+}
+/* Tecla de acción principal (encender una salida, por ejemplo). */
+.key--go {
+  color: #fff;
+  background: linear-gradient(180deg, #1a9a57, #127d43);
+  box-shadow:
+    inset 0 0 0 1px #0e6a38,
+    0 1.5px 0 #0b5a30;
+}
+.key--go:hover:not(:disabled) {
+  background: #17924f;
+}
+.key--stop {
+  color: #fff;
+  background: linear-gradient(180deg, #d4473b, #b5302a);
+  box-shadow:
+    inset 0 0 0 1px #9c2620,
+    0 1.5px 0 #82201b;
+}
+.key--stop:hover:not(:disabled) {
+  background: #c3352a;
+}
+
+/* En la capa de componentes para que las utilidades (w-auto, h-7…) puedan ajustarlo. */
+@layer components {
+.field {
+  height: 28px;
+  width: 100%;
+  padding: 0 8px;
+  border-radius: 3px;
+  background: #fbfcfa;
+  color: var(--color-ink);
+  border: 1px solid var(--color-seam-strong);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
+  font-size: 13px;
+}
+.field:focus {
+  outline: none;
+  border-color: var(--color-probe);
+  box-shadow: 0 0 0 2px var(--color-probe-soft);
+}
+select.field {
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--color-ink-dim) 50%),
+    linear-gradient(135deg, var(--color-ink-dim) 50%, transparent 50%);
+  background-position:
+    calc(100% - 13px) 12px,
+    calc(100% - 9px) 12px;
+  background-size: 4px 4px;
+  background-repeat: no-repeat;
+  padding-right: 24px;
+}
+}
+
+input[type='range'].slider {
+  width: 100%;
+  accent-color: var(--color-probe);
+}
+
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: #b3bcb6 transparent;
+}
+
+/* Separadores redimensionables: junta fina que se ilumina al usarla. */
+.seam {
+  position: relative;
+  background: var(--color-seam);
+  transition: background-color 0.15s;
+}
+.seam-v {
+  width: 1px;
+}
+.seam:hover,
+.seam[data-separator='active'],
+.seam[data-separator='hover'] {
+  background: var(--color-probe);
+}
+
+/* Cajón del catálogo: tarjetero con rótulo, como los organizadores de componentes. */
+.drawer-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px 2px 7px;
+  border-radius: 3px;
+  background: #fbfcfa;
+  box-shadow:
+    inset 0 0 0 1px var(--color-seam-strong),
+    0 1px 0 rgba(0, 0, 0, 0.04);
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 12.5px;
+  color: var(--color-ink-dim);
+}
+
+/* Ficha flotante de pin sobre la escena 3D: ventana de instrumento. */
+.pin-tip {
+  transform: translate(-50%, calc(-100% - 10px));
+  min-width: 160px;
+  max-width: 270px;
+  padding: 7px 10px 8px;
+  background: rgba(18, 26, 25, 0.94);
+  border-radius: 4px;
+  box-shadow:
+    0 0 0 1px rgba(110, 230, 244, 0.35),
+    0 6px 18px rgba(20, 30, 30, 0.25);
+  color: #dfe9e7;
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.pin-tip__head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.pin-tip__label {
+  font-family: var(--font-cond);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--color-lcd-cyan);
+}
+.pin-tip__name {
+  color: #9fb1ae;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.pin-tip__volt {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-lcd-ink);
+}
+.pin-tip__funcs {
+  margin-top: 2px;
+  color: #9fb1ae;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  white-space: normal;
+}
+.pin-tip__warn {
+  margin-top: 3px;
+  color: #f2c25c;
+  font-size: 11.5px;
+}
+.pin-tip__net {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  white-space: normal;
+}
+.pin-tip__dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-lcd-ink);
+  box-shadow: 0 0 6px var(--color-lcd-ink);
+  margin-right: 2px;
+}
+.pin-tip__free {
+  color: #7d8f8c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

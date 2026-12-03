@@ -1,0 +1,92 @@
+/**
+ * Referencia de la API de hardware simulada. Alimenta el autocompletado y la ayuda emergente
+ * del editor; la misma información está en docs/FIRMWARE.md.
+ */
+export interface ApiEntry {
+  name: string;
+  signature: string;
+  doc: string;
+  insert: string;
+  kind: 'function' | 'class' | 'method' | 'constant';
+}
+
+export const MICROPYTHON_API: ApiEntry[] = [
+  { kind: 'class', name: 'Pin', signature: 'Pin(id, mode=-1, pull=-1, value=None)', doc: 'GPIO. mode: Pin.IN, Pin.OUT, Pin.OPEN_DRAIN. pull: Pin.PULL_UP, Pin.PULL_DOWN. GPIO34–39 son solo entrada; GPIO6–11 están unidos a la flash.', insert: 'Pin(${1:2}, Pin.${2:OUT})' },
+  { kind: 'method', name: 'value', signature: 'Pin.value([x])', doc: 'Sin argumento lee el nivel del pin (umbral VIH 2,48 V / VIL 0,83 V sobre la tensión simulada). Con argumento escribe 0 o 1.', insert: 'value(${1})' },
+  { kind: 'method', name: 'on', signature: 'Pin.on()', doc: 'Pone la salida en ALTO (≈ 30 Ω a 3V3).', insert: 'on()' },
+  { kind: 'method', name: 'off', signature: 'Pin.off()', doc: 'Pone la salida en BAJO (≈ 25 Ω a GND).', insert: 'off()' },
+  { kind: 'method', name: 'toggle', signature: 'Pin.toggle()', doc: 'Invierte el estado de una salida.', insert: 'toggle()' },
+  { kind: 'class', name: 'ADC', signature: 'ADC(pin, atten=None)', doc: 'Conversor analógico-digital (GPIO32–39 ADC1; 0, 2, 4, 12–15, 25–27 ADC2). Atenuación por defecto 0 dB (≈ 0,1–0,95 V); use ADC.ATTN_11DB para 0,15–3,1 V.', insert: 'ADC(Pin(${1:34}))' },
+  { kind: 'method', name: 'atten', signature: 'ADC.atten(a)', doc: 'Rango de entrada: ADC.ATTN_0DB, ATTN_2_5DB, ATTN_6DB, ATTN_11DB.', insert: 'atten(ADC.ATTN_11DB)' },
+  { kind: 'method', name: 'read', signature: 'ADC.read() / UART.read([n])', doc: 'ADC: lectura cruda de 12 bits (0–4095). UART: lee hasta n bytes disponibles (bytes o None).', insert: 'read()' },
+  { kind: 'method', name: 'read_u16', signature: 'ADC.read_u16()', doc: 'Lectura escalada a 16 bits (0–65535).', insert: 'read_u16()' },
+  { kind: 'method', name: 'read_uv', signature: 'ADC.read_uv()', doc: 'Tensión calibrada en microvoltios.', insert: 'read_uv()' },
+  { kind: 'class', name: 'PWM', signature: 'PWM(pin, freq=5000, duty_u16=32768)', doc: 'Salida PWM (periférico LEDC). La simulación eléctrica promedia el ciclo de trabajo de forma exacta: el brillo de un LED y la lectura de un voltímetro son los medios.', insert: 'PWM(Pin(${1:2}), freq=${2:1000}, duty_u16=${3:32768})' },
+  { kind: 'method', name: 'duty_u16', signature: 'PWM.duty_u16([d])', doc: 'Ciclo de trabajo de 0 a 65535.', insert: 'duty_u16(${1:32768})' },
+  { kind: 'method', name: 'duty', signature: 'PWM.duty([d])', doc: 'Ciclo de trabajo de 0 a 1023.', insert: 'duty(${1:512})' },
+  { kind: 'method', name: 'freq', signature: 'PWM.freq([f])', doc: 'Frecuencia en Hz.', insert: 'freq(${1:1000})' },
+  { kind: 'class', name: 'UART', signature: 'UART(id, baudrate=115200, tx=None, rx=None, timeout=0)', doc: 'Puerto serie 8N1. UART(0) es la consola. UART(2) usa TX=GPIO17 y RX=GPIO16. Los bytes viajan por el cable a la UART cuyo RX comparte nodo con este TX, con el retardo de los baudios y el ruido (BER) del canal.', insert: 'UART(2, baudrate=${1:9600}, tx=17, rx=16)' },
+  { kind: 'method', name: 'write', signature: 'UART.write(buf)', doc: 'Envía bytes o texto. Devuelve el número de bytes.', insert: 'write(${1:b""})' },
+  { kind: 'method', name: 'any', signature: 'UART.any()', doc: 'Número de bytes recibidos pendientes de leer.', insert: 'any()' },
+  { kind: 'method', name: 'readline', signature: 'UART.readline()', doc: 'Lee hasta un salto de línea.', insert: 'readline()' },
+  { kind: 'function', name: 'sleep', signature: 'time.sleep(s)', doc: 'Espera s segundos (admite decimales).', insert: 'sleep(${1:0.5})' },
+  { kind: 'function', name: 'sleep_ms', signature: 'time.sleep_ms(ms)', doc: 'Espera en milisegundos.', insert: 'sleep_ms(${1:100})' },
+  { kind: 'function', name: 'sleep_us', signature: 'time.sleep_us(us)', doc: 'Espera en microsegundos.', insert: 'sleep_us(${1:10})' },
+  { kind: 'function', name: 'ticks_ms', signature: 'time.ticks_ms()', doc: 'Milisegundos desde el arranque (con desbordamiento); compare con ticks_diff.', insert: 'ticks_ms()' },
+  { kind: 'function', name: 'ticks_diff', signature: 'time.ticks_diff(a, b)', doc: 'Diferencia a − b teniendo en cuenta el desbordamiento.', insert: 'ticks_diff(${1:ahora}, ${2:antes})' },
+  { kind: 'class', name: 'I2C', signature: 'I2C(id, scl=None, sda=None, freq=400000)', doc: 'Bus I2C maestro. Por defecto I2C(0) usa SCL=18/SDA=19 e I2C(1) SCL=25/SDA=26; en los módulos del banco use I2C(0, scl=Pin(22), sda=Pin(21)). Solo responden los módulos alimentados, con GND común y SDA/SCL cableados a esos GPIO.', insert: 'I2C(0, scl=Pin(${1:22}), sda=Pin(${2:21}), freq=400000)' },
+  { kind: 'class', name: 'SoftI2C', signature: 'SoftI2C(scl, sda, freq=100000)', doc: 'I2C por software en cualquier par de GPIO (misma API que I2C).', insert: 'SoftI2C(scl=Pin(${1:22}), sda=Pin(${2:21}))' },
+  { kind: 'method', name: 'scan', signature: 'I2C.scan()', doc: 'Lista de direcciones de 7 bits que responden con ACK (p. ej. [35, 60] = 0x23 BH1750 y 0x3C OLED).', insert: 'scan()' },
+  { kind: 'method', name: 'writeto', signature: 'I2C.writeto(addr, buf)', doc: 'Escribe bytes en un dispositivo. OSError 19 (ENODEV) si nadie contesta en esa dirección.', insert: 'writeto(${1:0x23}, bytes([${2:0x10}]))' },
+  { kind: 'method', name: 'readfrom', signature: 'I2C.readfrom(addr, n)', doc: 'Lee n bytes de un dispositivo.', insert: 'readfrom(${1:0x23}, ${2:2})' },
+  { kind: 'function', name: 'time_pulse_us', signature: 'machine.time_pulse_us(pin, level, timeout_us=1000000)', doc: 'Duración en µs del siguiente pulso al nivel indicado; −2 si no empieza a tiempo y −1 si no termina. Con un HC-SR04 mide el eco tras el disparo en TRIG.', insert: 'time_pulse_us(${1:echo}, 1, ${2:30000})' },
+  { kind: 'class', name: 'DHT22', signature: 'dht.DHT22(pin) / dht.DHT11(pin)', doc: 'Sensor de temperatura y humedad de un hilo. measure() lee (≈ 5 ms; no más de una vez cada 2 s en el real); OSError 110 si no responde.', insert: 'DHT22(Pin(${1:4}))' },
+  { kind: 'method', name: 'measure', signature: 'DHT.measure()', doc: 'Realiza una lectura; después temperature() (°C) y humidity() (%HR).', insert: 'measure()' },
+  { kind: 'class', name: 'SSD1306_I2C', signature: 'ssd1306.SSD1306_I2C(width, height, i2c, addr=0x3C)', doc: 'Pantalla OLED 128 × 64. Hereda de framebuf.FrameBuffer: fill, pixel, text, hline, vline, rect, fill_rect, line, scroll, blit; show() envía la imagen por I2C.', insert: 'SSD1306_I2C(128, 64, ${1:i2c})' },
+  { kind: 'method', name: 'show', signature: 'SSD1306.show()', doc: 'Transfiere el búfer a la GDDRAM de la pantalla.', insert: 'show()' },
+  { kind: 'class', name: 'Timer', signature: 'Timer(id).init(mode=Timer.PERIODIC, period=ms | freq=Hz, callback=f)', doc: 'Temporizador con llamada periódica (PERIODIC) o única (ONE_SHOT). El callback recibe el Timer y corre como una IRQ soft: en la siguiente espera del programa (sleep*, ticks_*). Periodo mínimo 100 µs. deinit() lo detiene.', insert: 'Timer(${1:0}).init(period=${2:100}, mode=Timer.PERIODIC, callback=${3:tick})' },
+  { kind: 'method', name: 'irq', signature: 'Pin.irq(handler, trigger=Pin.IRQ_FALLING | Pin.IRQ_RISING)', doc: 'Interrupción por flanco del pin. El manejador recibe el Pin. Se atiende en las esperas del programa (muestreo cada 0,5 ms); handler=None la desactiva.', insert: 'irq(handler=${1:on_edge}, trigger=Pin.IRQ_${2:RISING})' },
+  { kind: 'class', name: 'WLAN', signature: 'network.WLAN(network.STA_IF)', doc: 'Estación Wi-Fi. active(True), connect(ssid, clave), isconnected(), status() (STAT_GOT_IP, STAT_WRONG_PASSWORD, STAT_NO_AP_FOUND…), status("rssi"), ifconfig(), scan(). Se asocia al router del banco; el RSSI depende de la distancia.', insert: 'WLAN(network.STA_IF)' },
+  { kind: 'method', name: 'isconnected', signature: 'WLAN.isconnected()', doc: 'True cuando la placa ya tiene IP (la asociación + DHCP tarda ≈ 1–2 s).', insert: 'isconnected()' },
+  { kind: 'method', name: 'ifconfig', signature: 'WLAN.ifconfig()', doc: '(ip, máscara, puerta de enlace, DNS). Red del laboratorio: 192.168.4.x, router en .1.', insert: 'ifconfig()' },
+  { kind: 'class', name: 'MQTTClient', signature: 'umqtt.simple.MQTTClient(client_id, server, port=1883, user=None, password=None, keepalive=0)', doc: 'Cliente MQTT 3.1.1. Broker del laboratorio: "192.168.4.1" o "broker.lab". connect(), publish(tema, msg, retain, qos), subscribe(tema, qos), set_callback(f), set_last_will(…), check_msg(), wait_msg(), disconnect().', insert: 'MQTTClient("${1:nodo1}", "192.168.4.1")' },
+  { kind: 'method', name: 'publish', signature: 'MQTTClient.publish(topic, msg, retain=False, qos=0)', doc: 'Publica bytes o texto. Con qos=1 espera el PUBACK; retain=True deja el último valor en el broker.', insert: 'publish(b"${1:lab/tema}", b"${2:valor}")' },
+  { kind: 'method', name: 'subscribe', signature: 'MQTTClient.subscribe(topic, qos=0)', doc: 'Se suscribe a un filtro (admite + y #). Requiere set_callback antes; los retenidos llegan al suscribirse.', insert: 'subscribe(b"${1:lab/#}")' },
+  { kind: 'method', name: 'check_msg', signature: 'MQTTClient.check_msg()', doc: 'Procesa los mensajes recibidos (llama al callback) sin bloquear. wait_msg() bloquea hasta el siguiente.', insert: 'check_msg()' },
+  { kind: 'method', name: 'set_last_will', signature: 'MQTTClient.set_last_will(topic, msg, retain=False, qos=0)', doc: 'Mensaje que el broker publica si la placa se desconecta sin avisar (se detiene, pierde la red…). Antes de connect().', insert: 'set_last_will(b"${1:lab/nodo/estado}", b"offline", retain=True)' },
+  { kind: 'method', name: 'text', signature: 'FrameBuffer.text(s, x, y, c=1)', doc: 'Escribe texto con la fuente de 8 × 8 píxeles.', insert: 'text("${1:Hola}", ${2:0}, ${3:0})' },
+];
+
+export const ARDUINO_API: ApiEntry[] = [
+  { kind: 'function', name: 'pinMode', signature: 'void pinMode(uint8_t pin, uint8_t mode)', doc: 'INPUT, OUTPUT, INPUT_PULLUP, INPUT_PULLDOWN. GPIO34–39 solo admiten INPUT.', insert: 'pinMode(${1:2}, ${2:OUTPUT});' },
+  { kind: 'function', name: 'digitalWrite', signature: 'void digitalWrite(uint8_t pin, uint8_t val)', doc: 'HIGH (≈ 30 Ω a 3V3) o LOW (≈ 25 Ω a GND). Requiere pinMode(pin, OUTPUT).', insert: 'digitalWrite(${1:2}, ${2:HIGH});' },
+  { kind: 'function', name: 'digitalRead', signature: 'int digitalRead(uint8_t pin)', doc: 'Nivel lógico según la tensión simulada (VIH 2,48 V, VIL 0,83 V).', insert: 'digitalRead(${1:4})' },
+  { kind: 'function', name: 'analogRead', signature: 'int analogRead(uint8_t pin)', doc: 'Lectura de 12 bits con atenuación de 11 dB (0,15–3,1 V → 0–4095).', insert: 'analogRead(${1:34})' },
+  { kind: 'function', name: 'analogReadMilliVolts', signature: 'uint32_t analogReadMilliVolts(uint8_t pin)', doc: 'Tensión calibrada en mV.', insert: 'analogReadMilliVolts(${1:34})' },
+  { kind: 'function', name: 'analogWrite', signature: 'void analogWrite(uint8_t pin, int value)', doc: 'PWM de 8 bits (0–255) a 1 kHz por defecto.', insert: 'analogWrite(${1:2}, ${2:128});' },
+  { kind: 'function', name: 'ledcAttach', signature: 'bool ledcAttach(uint8_t pin, uint32_t freq, uint8_t resolution)', doc: 'Asocia un canal LEDC al pin (API 3.x).', insert: 'ledcAttach(${1:2}, ${2:1000}, ${3:8});' },
+  { kind: 'function', name: 'ledcWrite', signature: 'bool ledcWrite(uint8_t pin, uint32_t duty)', doc: 'Ciclo de trabajo de 0 a 2^resolución (API 3.x por pin; en 2.x, por canal).', insert: 'ledcWrite(${1:2}, ${2:128});' },
+  { kind: 'function', name: 'delay', signature: 'void delay(uint32_t ms)', doc: 'Espera en milisegundos.', insert: 'delay(${1:500});' },
+  { kind: 'function', name: 'millis', signature: 'unsigned long millis()', doc: 'Milisegundos desde el arranque.', insert: 'millis()' },
+  { kind: 'function', name: 'micros', signature: 'unsigned long micros()', doc: 'Microsegundos desde el arranque.', insert: 'micros()' },
+  { kind: 'function', name: 'map', signature: 'long map(long x, long in_min, long in_max, long out_min, long out_max)', doc: 'Reescala un valor de un rango a otro.', insert: 'map(${1:x}, 0, 4095, 0, 255)' },
+  { kind: 'constant', name: 'Serial', signature: 'HardwareSerial Serial', doc: 'Consola (UART0): begin, print, println, printf, available, read.', insert: 'Serial' },
+  { kind: 'constant', name: 'Serial2', signature: 'HardwareSerial Serial2', doc: 'UART2 por cable: Serial2.begin(9600) usa RX=GPIO16 y TX=GPIO17. Los bytes llegan a la UART conectada con el retardo y el ruido del canal.', insert: 'Serial2' },
+  { kind: 'method', name: 'begin', signature: 'void begin(unsigned long baud, uint32_t config = 0, int8_t rx = -1, int8_t tx = -1)', doc: 'Inicializa la UART (8N1).', insert: 'begin(${1:115200});' },
+  { kind: 'method', name: 'printf', signature: 'size_t printf(const char* fmt, ...)', doc: 'Imprime con formato (hasta 255 caracteres por llamada).', insert: 'printf("${1:%d}\\n", ${2:valor});' },
+  { kind: 'method', name: 'println', signature: 'size_t println(...)', doc: 'Imprime y añade \\r\\n.', insert: 'println(${1});' },
+  { kind: 'method', name: 'available', signature: 'int available()', doc: 'Bytes recibidos pendientes de leer.', insert: 'available()' },
+  { kind: 'constant', name: 'Wire', signature: 'TwoWire Wire', doc: 'Bus I2C (#include <Wire.h>). Wire.begin() usa SDA=21 y SCL=22; Wire.begin(sda, scl) elige otros pines.', insert: 'Wire' },
+  { kind: 'method', name: 'beginTransmission', signature: 'void beginTransmission(uint8_t address)', doc: 'Empieza una escritura I2C; añada bytes con write() y termine con endTransmission().', insert: 'beginTransmission(${1:0x23});' },
+  { kind: 'method', name: 'endTransmission', signature: 'uint8_t endTransmission(bool sendStop = true)', doc: '0 = correcto, 2 = sin ACK en la dirección (nadie contesta).', insert: 'endTransmission()' },
+  { kind: 'method', name: 'requestFrom', signature: 'uint8_t requestFrom(uint8_t address, uint8_t quantity)', doc: 'Lee bytes de un dispositivo; devuelve cuántos llegaron. Léalos con read().', insert: 'requestFrom(${1:0x23}, ${2:2})' },
+  { kind: 'class', name: 'DHT', signature: 'DHT dht(pin, DHT22)', doc: 'Sensor DHT11/DHT22 (#include <DHT.h>, API de Adafruit): begin(), readTemperature(), readHumidity(). Devuelve NAN si el sensor no responde.', insert: 'DHT dht(${1:4}, DHT22);' },
+  { kind: 'class', name: 'Servo', signature: 'Servo servo', doc: 'Servo (#include <ESP32Servo.h>): attach(pin, minUs, maxUs), write(grados), writeMicroseconds(us). PWM de 50 Hz y 16 bits.', insert: 'Servo ${1:servo};' },
+  { kind: 'function', name: 'attachInterrupt', signature: 'void attachInterrupt(uint8_t pin, void (*isr)(), int mode)', doc: 'Interrupción de pin: RISING, FALLING o CHANGE. Use digitalPinToInterrupt(pin) y variables volatile. Se atiende en delay/yield/millis/micros (muestreo cada 0,5 ms).', insert: 'attachInterrupt(digitalPinToInterrupt(${1:4}), ${2:isr}, ${3:FALLING});' },
+  { kind: 'function', name: 'timerBegin', signature: 'hw_timer_t* timerBegin(uint32_t frequency)', doc: 'Temporizador hardware (API 3.x) con contador a la frecuencia dada. Después: timerAttachInterrupt(t, isr) y timerAlarm(t, cuentas, autorrecarga, 0).', insert: 'timerBegin(${1:1000000})' },
+  { kind: 'function', name: 'timerAlarm', signature: 'void timerAlarm(hw_timer_t* t, uint64_t alarm, bool autoreload, uint64_t reload_count)', doc: 'Dispara la interrupción cuando el contador llega a alarm (periodo = alarm / frecuencia). Con autoreload se repite; reload_count = 0 es sin límite.', insert: 'timerAlarm(${1:tim}, ${2:1000}, true, 0);' },
+  { kind: 'function', name: 'noInterrupts', signature: 'void noInterrupts() / interrupts()', doc: 'Desactiva y reactiva la atención de interrupciones (sección crítica). También portENTER_CRITICAL / portEXIT_CRITICAL.', insert: 'noInterrupts();' },
+  { kind: 'constant', name: 'WiFi', signature: 'WiFiClass WiFi', doc: 'Wi-Fi (#include <WiFi.h>): begin(ssid, clave), status() == WL_CONNECTED, localIP(), RSSI(), SSID(), disconnect(), scanNetworks().', insert: 'WiFi' },
+  { kind: 'class', name: 'PubSubClient', signature: 'PubSubClient mqtt(wifiClient)', doc: 'MQTT (#include <PubSubClient.h>): setServer("192.168.4.1", 1883), setCallback(f), connect(id[, willTopic, qos, retain, willMsg]), publish(tema, msg[, retained]), subscribe(tema[, qos]), loop(), connected(), state(). Búfer de 256 bytes (setBufferSize).', insert: 'PubSubClient ${1:mqtt}(${2:red});' },
+  { kind: 'function', name: 'pulseIn', signature: 'unsigned long pulseIn(uint8_t pin, uint8_t state, unsigned long timeout = 1000000)', doc: 'Duración en µs del siguiente pulso; 0 si se agota el tiempo. Con el HC-SR04: distancia = t · 0,0343 / 2 cm.', insert: 'pulseIn(${1:18}, HIGH, ${2:30000})' },
+];
